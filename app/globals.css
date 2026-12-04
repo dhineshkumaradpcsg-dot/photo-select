@@ -1,0 +1,18 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body { @apply bg-ivory font-sans text-ink antialiased; }
+  h1, h2, h3 { @apply font-serif; }
+}
+@layer components {
+  .btn { @apply inline-flex min-h-[48px] items-center justify-center rounded-full bg-ink px-6 text-[15px] font-medium text-ivory transition active:scale-[.98] disabled:opacity-50; }
+  .btn-gold { @apply inline-flex min-h-[48px] items-center justify-center rounded-full bg-gold px-6 text-[15px] font-semibold text-ink transition active:scale-[.98] disabled:opacity-50; }
+  .btn-ghost { @apply inline-flex min-h-[48px] items-center justify-center rounded-full border border-sand bg-white/70 px-6 text-[15px] font-medium text-ink transition active:scale-[.98]; }
+  .btn-danger { @apply inline-flex min-h-[48px] items-center justify-center rounded-full border border-red-200 bg-red-50 px-6 text-[15px] font-medium text-red-700 transition active:scale-[.98]; }
+  .card { @apply rounded-2xl bg-white p-5 shadow-card ring-1 ring-sand/80; }
+  .input { @apply mt-1 min-h-[48px] w-full rounded-xl border border-sand bg-ivory px-4 text-ink outline-none focus:border-gold; }
+  .label { @apply block text-[11px] uppercase tracking-[.18em] text-mute; }
+  .badge { @apply rounded-full border border-sand px-3 py-1 text-xs capitalize text-mute; }
+}
