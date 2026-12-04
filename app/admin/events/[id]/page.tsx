@@ -4,16 +4,10 @@ import { requireAdmin } from "@/lib/admin";
 import { revokeLink, reopenEvent } from "@/app/admin/actions";
 import { CodePanel, DeleteButton } from "./client";
 import { Uploader, PhotoGrid, type GridPhoto } from "./uploader";
+import { SelectedGrid, type PickItem } from "./selected-grid";
 import { signedGet, usageBytes } from "@/lib/r2";
 
 export const dynamic = "force-dynamic";
-
-// Placeholder colour for a photo tile until real thumbnails arrive (Part B).
-const tint = (s: string) => {
-  let h = 0;
-  for (const c of s) h = (h * 31 + c.charCodeAt(0)) % 360;
-  return `linear-gradient(135deg,hsl(${h} 45% 62%),hsl(${(h + 45) % 360} 50% 32%))`;
-};
 
 export default async function EventPage({ params }: { params: { id: string } }) {
   const { supabase } = await requireAdmin();
@@ -24,7 +18,7 @@ export default async function EventPage({ params }: { params: { id: string } }) 
     supabase.from("gallery_links").select("code_hint,created_at").eq("event_id", event.id).eq("revoked", false)
       .order("created_at", { ascending: false }).limit(1).maybeSingle(),
     supabase.from("photos").select("id", { count: "exact", head: true }).eq("event_id", event.id).eq("status", "ready"),
-    supabase.from("selections").select("note,photos(original_name)").eq("event_id", event.id).eq("status", "selected"),
+    supabase.from("selections").select("note,photos(id,original_name,thumb_key,storage_key)").eq("event_id", event.id).eq("status", "selected"),
     supabase.from("gallery_access").select("email").eq("event_id", event.id),
   ]);
 
@@ -46,10 +40,18 @@ export default async function EventPage({ params }: { params: { id: string } }) 
   } catch { /* ignore */ }
   const mb = (b: number) => (b / 1024 / 1024).toFixed(1);
 
-  const names = (picks ?? []).map((p) => {
+  // selected photos with real thumbnails + big preview links (signed, valid 1 hour)
+  const names: PickItem[] = await Promise.all((picks ?? []).map(async (p) => {
     const ph = Array.isArray(p.photos) ? p.photos[0] : p.photos;
-    return { name: ph?.original_name ?? "unknown", note: p.note as string | null };
-  });
+    return {
+      id: ph?.id ?? String(Math.random()),
+      name: ph?.original_name ?? "unknown",
+      note: p.note as string | null,
+      thumb: ph?.thumb_key ? await signedGet(ph.thumb_key).catch(() => null) : null,
+      preview: ph?.storage_key ? await signedGet(ph.storage_key).catch(() => null) : null,
+    };
+  }));
+  names.sort((a, b) => a.name.localeCompare(b.name));
   const state = event.status === "submitted" ? "Submitted by client" : names.length ? "In progress" : "Not started";
 
   return (
@@ -97,17 +99,7 @@ export default async function EventPage({ params }: { params: { id: string } }) 
         </div>
         {names.length ? (
           <>
-            <div className="mt-4 grid grid-cols-3 gap-3">
-              {names.map((n) => (
-                <figure key={n.name}>
-                  <div className="relative aspect-square rounded-xl ring-2 ring-gold" style={{ background: tint(n.name) }}>
-                    <span className="absolute right-1.5 top-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-gold text-xs text-ink">♥</span>
-                  </div>
-                  <figcaption className="mt-1 break-all text-center text-xs">{n.name}</figcaption>
-                  {n.note && <p className="text-center text-[11px] italic text-mute">{n.note}</p>}
-                </figure>
-              ))}
-            </div>
+            <SelectedGrid items={names} />
             <div className="mt-5 flex flex-wrap gap-2">
               <a className="btn" href={`/admin/events/${event.id}/export?format=csv`}>Download CSV</a>
               <a className="btn-ghost" href={`/admin/events/${event.id}/export?format=txt`}>Download filenames</a>
