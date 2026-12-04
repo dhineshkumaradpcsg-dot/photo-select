@@ -3,6 +3,7 @@
 @tailwind utilities;
 
 @layer base {
+  :root { --font-serif: "Cormorant Garamond"; --font-sans: "Inter"; }
   body { @apply bg-ivory font-sans text-ink antialiased; }
   h1, h2, h3 { @apply font-serif; }
 }
