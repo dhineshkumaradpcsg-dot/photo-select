@@ -9,9 +9,11 @@ import { supabaseBrowser } from "@/lib/supabase-browser";
 const WEB_CLIENT_ID =
   process.env.NEXT_PUBLIC_GOOGLE_WEB_CLIENT_ID ??
   "877829327433-psfehmpduhvt82ug46phmc8s34alcch1.apps.googleusercontent.com";
-export const ANDROID_CLIENT_ID =
+const ANDROID_CLIENT_ID =
   process.env.NEXT_PUBLIC_GOOGLE_ANDROID_CLIENT_ID ??
   "877829327433-afjn1r07g40rd70rjs86uoogeeoirl29.apps.googleusercontent.com";
+
+void ANDROID_CLIENT_ID;
 
 export default function LoginPage() {
   const [error, setError] = useState("");
