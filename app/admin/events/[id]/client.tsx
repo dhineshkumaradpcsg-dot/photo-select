@@ -9,7 +9,7 @@ function Submit({ label, className }: { label: string; className: string }) {
 
 // Shows the NEW code once. After you leave this page only the last 2 digits are known.
 export function CodePanel({ eventId, hint, client }: { eventId: string; hint: string | null; client: string | null }) {
-  const [state, action] = useFormState(generateCode, null);
+  const [state, action] = useFormState<{ code: string } | null, FormData>(generateCode, null);
   const link = typeof window !== "undefined" ? `${location.origin}/selection` : "/selection";
   const msg = state ? `Hi ${client ?? ""}, please choose your album photos here: ${link}\nYour code: ${state.code}` : "";
   return (
