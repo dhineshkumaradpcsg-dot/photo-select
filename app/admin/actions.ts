@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { requireAdmin, audit } from "@/lib/admin";
 import { supabaseServer } from "@/lib/supabase-server";
 import { hashCode, randomCode } from "@/lib/code";
+import { deleteEventFiles } from "@/lib/r2";
 
 export async function createEvent(formData: FormData) {
   const { supabase, user } = await requireAdmin();
@@ -66,7 +67,8 @@ export async function reopenEvent(formData: FormData) {
 export async function deleteEvent(formData: FormData) {
   const { supabase, user } = await requireAdmin();
   const eventId = String(formData.get("eventId"));
-  // TODO (Part B): also delete this event's files from R2.
+  // remove the event's photos from R2 first (so no files are left behind and eating free space)
+  try { await deleteEventFiles(eventId); } catch (e) { console.error("R2 cleanup failed", e); }
   await supabase.from("events").delete().eq("id", eventId);
   await audit(supabase, user.id, "event_deleted", eventId);
   redirect("/admin/dashboard");
