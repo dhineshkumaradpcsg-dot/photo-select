@@ -36,8 +36,16 @@ export const keys = {
 export function signedPut(key: string, contentType: string, seconds = 900) {
   return getSignedUrl(r2(), new PutObjectCommand({ Bucket: BUCKET, Key: key, ContentType: contentType }), { expiresIn: seconds });
 }
-export function signedGet(key: string, seconds = 3600) {
-  return getSignedUrl(r2(), new GetObjectCommand({ Bucket: BUCKET, Key: key }), { expiresIn: seconds });
+export function signedGet(key: string, seconds = 3600, downloadName?: string) {
+  const safe = downloadName?.replace(/[^\w.\- ]/g, "_");
+  return getSignedUrl(
+    r2(),
+    new GetObjectCommand({
+      Bucket: BUCKET, Key: key,
+      ...(safe ? { ResponseContentDisposition: `attachment; filename="${safe}"` } : {}),
+    }),
+    { expiresIn: seconds }
+  );
 }
 
 export async function getBuffer(key: string) {
